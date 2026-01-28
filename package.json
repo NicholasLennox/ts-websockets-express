@@ -1,0 +1,16 @@
+{
+  "dependencies": {
+    "express": "^5.2.1",
+    "typescript": "^5.9.3",
+    "ws": "^8.19.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/ws": "^8.18.1"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "npx tsc && cp -r src/public dist",
+    "start": "node dist/server/server.js"
+  }
+}
