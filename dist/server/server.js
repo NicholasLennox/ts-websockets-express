@@ -1,5 +1,6 @@
 import express from 'express';
 import { WebSocketServer, WebSocket } from 'ws';
+import * as crypto from 'crypto';
 // Setup express to serve client html
 const app = express();
 // Server public folder
@@ -17,13 +18,14 @@ wss.on('connection', (ws, req) => {
         return; // gaurd condition
     const url = new URL(req.url, 'http://localhost'); // base is required
     const username = url.searchParams.get('name') || 'Anonymous';
+    // Generate new player ID
+    const uuid = crypto.randomUUID();
     const newPlayer = {
-        id: wss.clients.size,
+        id: uuid,
         name: username,
         _connection: ws
     };
     activePlayers.set(newPlayer.id, newPlayer);
-    console.log(activePlayers);
     const welcomeMessage = {
         type: 'server_message',
         message: `Welcome, ${newPlayer.name}`
@@ -35,6 +37,16 @@ wss.on('connection', (ws, req) => {
         message: `${newPlayer.name} has joined the game!`
     };
     broadcast(playerJoinedMessage);
+    // Configure events
+    ws.on('close', () => {
+        activePlayers.delete(newPlayer.id);
+        console.log(`${newPlayer.name} disconnected`);
+        const playerLeftMessage = {
+            type: 'player_left',
+            message: `${newPlayer.name} has left the game`
+        };
+        broadcast(playerLeftMessage);
+    });
 });
 function broadcast(message) {
     activePlayers.forEach((v, k) => {
